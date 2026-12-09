@@ -45,10 +45,12 @@ SC.views = SC.views || {};
       root().querySelector('.charts').innerHTML = '<div class="empty">Бібліотека графіків (Chart.js) не завантажилась</div>';
       return;
     }
-    Chart.defaults.color = '#9aa7b6';
+    Chart.defaults.color = '#c3ccd6';
     Chart.defaults.borderColor = '#2b3440';
     Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, sans-serif';
-    Chart.defaults.font.size = 11;
+    Chart.defaults.font.size = 12;
+    // Canvas-текст не отримує ClearType: малюємо з подвійною щільністю, щоб підписи були чіткими й при масштабі 125–150 %.
+    Chart.defaults.devicePixelRatio = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
     Chart.defaults.animation = false;
     const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
