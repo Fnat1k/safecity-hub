@@ -8,7 +8,7 @@
 
 ## Запуск
 
-Збирати нічого не треба — достатньо відкрити `index.html` у браузері. Або через локальний сервер:
+Достатньо відкрити `index.html` у браузері. Або через локальний сервер:
 
 ```
 python -m http.server 8025
@@ -31,8 +31,8 @@ python -m http.server 8025
 
 ## Як влаштовано
 
-Чистий JavaScript без фреймворків, бібліотеки — Leaflet (карта) і Chart.js (графіки).
-Шари: `js/views` → `js/services` → `js/core` → `js/data`. Історія змін — у [CHANGELOG.md](CHANGELOG.md).
+JavaScript, бібліотеки — Leaflet (карта) і Chart.js (графіки).
+Шари: `js/views` → `js/services` → `js/core` → `js/data`. 
 
 ## Автори
 
