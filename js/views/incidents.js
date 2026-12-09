@@ -73,7 +73,7 @@ SC.views = SC.views || {};
     });
   }
 
-  function renderFilters() {
+  function renderFilters(count) {
     const st = SC.store.get();
     return `<div class="toolbar">
       <input type="search" data-f="q" placeholder="Пошук: номер, опис, адреса" value="${U.esc(filters.q)}">
@@ -82,20 +82,21 @@ SC.views = SC.views || {};
       <select data-f="categoryId">${SC.ui.options(st.categories, 'id', 'name', filters.categoryId, 'Усі категорії')}</select>
       <select data-f="districtId">${SC.ui.options(st.districts, 'id', 'name', filters.districtId, 'Усі райони')}</select>
       <label class="check"><input type="checkbox" data-f="activeOnly" ${filters.activeOnly ? 'checked' : ''}> лише активні</label>
+      <span class="count">знайдено: <span class="mono" data-count>${count}</span></span>
       <span class="spacer"></span>
-      ${SC.auth.can('incident.create') ? '<button class="btn primary" data-act="new">+ Новий інцидент</button>' : ''}
-      ${SC.auth.can('analytics.view') ? '<button class="btn ghost" data-act="csv">Експорт CSV</button>' : ''}
+      ${SC.auth.can('analytics.view') ? '<button class="btn" data-act="csv">Експорт CSV</button>' : ''}
+      ${SC.auth.can('incident.create') ? '<button class="btn primary" data-act="new">Новий інцидент</button>' : ''}
     </div>`;
   }
 
   function renderList(items) {
     if (!items.length) return '<div class="empty">Інцидентів за фільтром не знайдено</div>';
-    return `<table class="table"><thead><tr><th>№</th><th>Пр.</th><th>Категорія</th><th>Район</th><th>Статус</th><th>Створено</th></tr></thead><tbody>
+    return `<table class="table"><thead><tr><th>Номер</th><th>Пр.</th><th>Категорія</th><th>Район</th><th>Статус</th><th class="num">Створено</th></tr></thead><tbody>
       ${items.map((i) => `<tr data-id="${U.esc(i.id)}" class="${i.id === selectedId ? 'sel' : ''}">
-        <td>${U.esc(i.id)}${i.auto ? ' <span class="badge auto">АВТО</span>' : ''}</td><td>${SC.ui.prioBadge(i.priority)}</td>
+        <td class="mono">${U.esc(i.id)}${i.auto ? ' <span class="badge auto">АВТО</span>' : ''}</td><td>${SC.ui.prioBadge(i.priority)}</td>
         <td>${U.esc(SC.store.byId('categories', i.categoryId).name)}</td>
         <td>${U.esc(SC.store.byId('districts', i.districtId).name)}</td>
-        <td>${SC.ui.statusBadge(i.status)}</td><td title="${U.fmt(i.createdAt)}">${U.ago(i.createdAt)}</td></tr>`).join('')}
+        <td>${SC.ui.statusBadge(i.status)}</td><td class="mono num" title="${U.fmt(i.createdAt)}">${U.ago(i.createdAt)}</td></tr>`).join('')}
       </tbody></table>`;
   }
 
@@ -115,43 +116,45 @@ SC.views = SC.views || {};
     const actions = nextStatuses.filter((s) => SC.auth.can(SC.incidents.SUPERVISOR_ONLY.includes(`${i.status}>${s}`) ? 'incident.close' : 'incident.status', i));
     return `<div class="detail">
       <div class="detail-head">
-        <h3>${U.esc(i.id)} · ${U.esc(cat.name)}</h3>
-        <div>${SC.ui.prioBadge(i.priority)} ${SC.ui.statusBadge(i.status)} ${i.auto ? '<span class="badge auto">АВТО</span>' : ''}
-        ${slaBreach ? `<span class="badge sla">Норматив ${cat.slaMinutes} хв перевищено</span>` : ''}</div>
+        <h3><span class="mono">${U.esc(i.id)}</span>${U.esc(cat.name)}</h3>
+        <div class="tags">${SC.ui.prioBadge(i.priority)} ${SC.ui.statusBadge(i.status)} ${i.auto ? '<span class="badge auto">АВТО</span>' : ''}
+        ${slaBreach ? `<span class="badge sla">норматив ${cat.slaMinutes} хв перевищено</span>` : ''}</div>
       </div>
       <p class="desc">${U.esc(i.description)}</p>
       <dl class="props">
         <dt>Адреса</dt><dd>${U.esc(i.address || '—')}</dd>
         <dt>Район</dt><dd>${U.esc(dist.name)}</dd>
-        <dt>Координати</dt><dd>${i.lat.toFixed(5)}, ${i.lng.toFixed(5)} <a href="#" data-act="show-map">на карті</a></dd>
-        <dt>Джерело</dt><dd>${U.esc(i.source)}${i.deviceId ? ' (' + U.esc(i.deviceId) + ')' : ''}</dd>
-        <dt>Заявник</dt><dd>${i.reporter ? U.esc(U.mask(i.reporter)) : '—'}</dd>
-        <dt>Зареєстрував</dt><dd>${U.esc(creator ? creator.fullName : 'Система')}, ${U.fmt(i.createdAt)}</dd>
-        ${i.closedAt ? `<dt>Закрито</dt><dd>${U.fmt(i.closedAt)}</dd>` : ''}
+        <dt>Координати</dt><dd><span class="mono">${i.lat.toFixed(5)}, ${i.lng.toFixed(5)}</span> · <a href="#" data-act="show-map">на карті</a></dd>
+        <dt>Джерело</dt><dd>${U.esc(i.source)}${i.deviceId ? ' · <span class="mono">' + U.esc(i.deviceId) + '</span>' : ''}</dd>
+        <dt>Заявник</dt><dd>${i.reporter ? `<span class="mono">${U.esc(U.mask(i.reporter))}</span>` : '—'}</dd>
+        <dt>Зареєстрував</dt><dd>${U.esc(creator ? creator.fullName : 'Система')} · <span class="mono">${U.fmt(i.createdAt)}</span></dd>
+        ${i.closedAt ? `<dt>Закрито</dt><dd class="mono">${U.fmt(i.closedAt)}</dd>` : ''}
       </dl>
-      <h4>Підрозділи</h4>
+      <div class="sect"><div class="sect-title">Підрозділи</div>
       ${asg.length ? `<ul class="units">${asg.map((a) => {
         const un = SC.store.byId('units', a.unitId);
-        return `<li><b>${U.esc(un.name)}</b> (${SC.seed.UNIT_TYPES[un.type]}) — призначено ${U.fmt(a.assignedAt)}${a.arrivedAt ? ', прибув ' + U.fmt(a.arrivedAt) : ''}${a.releasedAt ? ', звільнено' : ''}</li>`;
-      }).join('')}</ul>` : '<div class="muted">Не призначено</div>'}
+        return `<li><b>${U.esc(un.name)}</b> <span class="muted">· ${SC.seed.UNIT_TYPES[un.type]}</span><br>
+          <span class="mono muted">призн. ${U.fmt(a.assignedAt)}${a.arrivedAt ? ' · прибув ' + U.fmt(a.arrivedAt) : ''}${a.releasedAt ? ' · звільнено' : ''}</span></li>`;
+      }).join('')}</ul>` : '<div class="dim">Не призначено</div>'}
       ${canAssign ? `<div class="assign-row">
           <select data-unit>${units.length ? units.map((u) => `<option value="${u.id}">${U.esc(u.name)} · ${SC.seed.UNIT_TYPES[u.type]} · ${U.esc(SC.store.byId('districts', u.districtId).name)}</option>`).join('') : '<option value="">Немає вільних підрозділів</option>'}</select>
-          <button class="btn primary" data-act="assign" ${units.length ? '' : 'disabled'}>Призначити підрозділ</button></div>`
+          <button class="btn primary" data-act="assign" ${units.length ? '' : 'disabled'}>Призначити</button></div>`
         : (['NEW', 'ASSIGNED'].includes(i.status) && SC.auth.current().role === 'operator' && i.priority <= 2
           ? '<div class="hint">Призначення на P1/P2 виконує керівник зміни</div>' : '')}
-      ${actions.length ? `<div class="actions">${actions.map((s) => `<button class="btn ${s === 'REJECTED' ? 'danger' : 'secondary'}" data-status="${s}">${i.status === 'RESOLVED' && s === 'IN_PROGRESS' ? 'Повторно відкрити' : ACTION_LABELS[s]}</button>`).join('')}</div>` : ''}
-      <h4>Історія</h4>
+      </div>
+      ${actions.length ? `<div class="sect"><div class="sect-title">Дії</div><div class="actions">${actions.map((s) => `<button class="btn ${s === 'REJECTED' ? 'danger' : ''}" data-status="${s}">${i.status === 'RESOLVED' && s === 'IN_PROGRESS' ? 'Повторно відкрити' : ACTION_LABELS[s]}</button>`).join('')}</div></div>` : ''}
+      <div class="sect"><div class="sect-title">Історія</div>
       <ol class="timeline">${SC.incidents.history(i.id).map((e) => {
         const u = SC.store.byId('users', e.userId);
-        return `<li><span class="muted">${U.fmt(e.ts)}</span> ${e.fromStatus ? U.esc(U.STATUS[e.fromStatus]) + ' → ' : ''}<b>${U.esc(U.STATUS[e.toStatus])}</b>
-          <span class="muted">· ${U.esc(u ? u.fullName : 'Система')}</span>${e.comment ? `<div>${U.esc(e.comment)}</div>` : ''}</li>`;
-      }).join('')}</ol>
+        return `<li><span class="mono muted">${U.fmt(e.ts)}</span><span>${e.fromStatus ? SC.ui.statusBadge(e.fromStatus) + ' → ' : ''}${SC.ui.statusBadge(e.toStatus)}
+          <span class="muted">· ${U.esc(u ? u.fullName : 'Система')}</span></span>${e.comment ? `<div class="c">${U.esc(e.comment)}</div>` : ''}</li>`;
+      }).join('')}</ol></div>
     </div>`;
   }
 
   function render() {
     const items = SC.incidents.list(filters);
-    root().innerHTML = `${renderFilters()}<div class="split"><div class="list-pane">${renderList(items)}</div><div class="detail-pane">${renderDetail()}</div></div>`;
+    root().innerHTML = `${renderFilters(items.length)}<div class="split"><div class="list-pane">${renderList(items)}</div><div class="detail-pane">${renderDetail()}</div></div>`;
   }
 
   function changeStatus(to) {
@@ -186,7 +189,9 @@ SC.views = SC.views || {};
       if (!f) return;
       filters[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       if (f === 'q') {               // пошук: оновлюємо лише список, щоб не втрачати фокус
-        r.querySelector('.list-pane').innerHTML = renderList(SC.incidents.list(filters));
+        const items = SC.incidents.list(filters);
+        r.querySelector('.list-pane').innerHTML = renderList(items);
+        r.querySelector('[data-count]').textContent = items.length;
       } else render();
     });
     r.addEventListener('click', (e) => {
