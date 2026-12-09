@@ -65,7 +65,7 @@ window.SC = window.SC || {};
   function prioBadge(p) { return `<span class="badge p${p}">P${p}</span>`; }
 
   /** HTML-бейдж статусу інциденту. */
-  function statusBadge(s) { return `<span class="badge st-${s}">${U.esc(U.STATUS[s])}</span>`; }
+  function statusBadge(s) { return `<span class="st st-${s}">${U.esc(U.STATUS[s])}</span>`; }
 
   /** Опції для <select> з масиву об'єктів. */
   function options(items, valueKey, labelKey, selected, emptyLabel) {
