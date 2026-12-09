@@ -203,6 +203,15 @@ window.SC = window.SC || {};
         if (unit) unit.status = 'available';
       });
     }
+    if (key === 'RESOLVED>IN_PROGRESS') {
+      // BUG-10: при повторному відкритті повертаємо підрозділи, звільнені під час «Вирішено», якщо вони ще вільні
+      const released = SC.store.get().assignments.filter((a) => a.incidentId === inc.id && a.releasedAt);
+      const lastRelease = released.reduce((m, a) => (a.releasedAt > m ? a.releasedAt : m), '');
+      released.filter((a) => a.releasedAt === lastRelease).forEach((a) => {
+        const unit = SC.store.byId('units', a.unitId);
+        if (unit && unit.status === 'available') { a.releasedAt = null; unit.status = 'busy'; }
+      });
+    }
     if (['CLOSED', 'REJECTED'].includes(to)) inc.closedAt = now;
     inc.status = to;
     inc.updatedAt = now;

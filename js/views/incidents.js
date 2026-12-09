@@ -163,6 +163,9 @@ SC.views = SC.views || {};
       onSubmit: (form) => {
         SC.incidents.changeStatus(selectedId, to, form.comment.value);
         SC.ui.toast(`${selectedId}: статус «${U.STATUS[to]}»`, 'success');
+        if (to === 'IN_PROGRESS' && !SC.incidents.activeAssignments(selectedId).length) {
+          SC.ui.toast('Попередні підрозділи зайняті — призначте інший підрозділ', 'warning');
+        }
         SC.app.refresh();
       }
     });
