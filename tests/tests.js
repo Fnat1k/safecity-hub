@@ -149,6 +149,42 @@
     ok(rec, 'запис аудиту'); eq(rec.userId, USERS.sv);
   });
 
+  // ---------------- Регресія виправлень етапу 3 ----------------
+  test('UT-22', 'BUG-06: автоінцидент записується в аудит та історію від імені «Система»', () => {
+    const r = SC.devices.simulateAlert('SEN-02');
+    const rec = SC.audit.list().find((a) => a.entityId === r.incident.id && a.action === 'CREATE_INCIDENT');
+    eq(rec.userName, 'Система'); eq(rec.userId, null); eq(r.incident.createdBy, null);
+    eq(SC.incidents.history(r.incident.id)[0].userId, null, 'подія історії');
+  });
+  test('UT-23', 'BUG-10: повторне відкриття повертає вільний підрозділ, звільнений при «Вирішено»', () => {
+    const i = newInc();
+    const unit = SC.incidents.availableUnits(i)[0].id;
+    SC.incidents.assign(i.id, unit); SC.incidents.changeStatus(i.id, 'IN_PROGRESS');
+    SC.incidents.changeStatus(i.id, 'RESOLVED', 'готово');
+    eq(SC.store.byId('units', unit).status, 'available', 'звільнено');
+    SC.incidents.changeStatus(i.id, 'IN_PROGRESS', 'повторний виклик');
+    eq(SC.incidents.activeAssignments(i.id).length, 1, 'призначення повернуто');
+    eq(SC.store.byId('units', unit).status, 'busy');
+  });
+  test('UT-24', 'BUG-10: якщо підрозділ уже зайнятий іншим інцидентом, він не «відбирається»', () => {
+    const i = newInc();
+    const unit = SC.incidents.availableUnits(i)[0].id;
+    SC.incidents.assign(i.id, unit); SC.incidents.changeStatus(i.id, 'IN_PROGRESS');
+    SC.incidents.changeStatus(i.id, 'RESOLVED', 'готово');
+    const j = newInc({ description: 'Інший інцидент' }); SC.incidents.assign(j.id, unit);
+    SC.incidents.changeStatus(i.id, 'IN_PROGRESS', 'повторний виклик');
+    eq(SC.incidents.activeAssignments(i.id).length, 0, 'без призначення');
+    eq(SC.incidents.activeAssignments(j.id)[0].unitId, unit, 'лишився на іншому інциденті');
+  });
+  test('UT-25', 'Заблокований користувач не вважається поточним (основа BUG-09)', () => {
+    SC.auth.setTestUser(null);
+    sessionStorage.setItem('safecity.session', USERS.op);
+    ok(SC.auth.current(), 'активний');
+    SC.store.byId('users', USERS.op).active = false;
+    eq(SC.auth.current(), null, 'заблокований');
+    sessionStorage.removeItem('safecity.session');
+  });
+
   // ---------------- Звіт ----------------
   SC.auth.setTestUser(null);
   localStorage.removeItem(TEST_KEY);
