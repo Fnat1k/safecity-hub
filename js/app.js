@@ -62,6 +62,7 @@ window.SC = window.SC || {};
    * @param {string} tab ключ вкладки
    */
   function go(tab) {
+    if (!ensureSession()) return;
     if (!SC.auth.canTab(tab)) { SC.ui.toast('Немає доступу до цього розділу', 'error'); return; }
     currentTab = tab;
     history.replaceState(null, '', `#${tab}`);
@@ -74,6 +75,7 @@ window.SC = window.SC || {};
   /** Оновлює поточну вкладку та панель стану після зміни даних. */
   function refresh() {
     SC.store.save();
+    if (!ensureSession()) return;
     SC.views[currentTab].refresh();
     renderStatus();
   }
@@ -91,8 +93,28 @@ window.SC = window.SC || {};
       <span class="stat ${dev ? 'bad' : ''}" title="Пристрої offline / несправні">Пристрої ⚠ <b>${dev}</b></span>`;
   }
 
+  /**
+   * BUG-09: якщо обліковий запис заблоковано (у т. ч. з іншої вкладки), сесія завершується,
+   * а не падає інтерфейс на зверненні до current().role.
+   * @returns {boolean} чи сесія ще дійсна
+   */
+  function ensureSession() {
+    if (document.getElementById('app').classList.contains('hidden')) return false;
+    if (SC.auth.current()) return true;
+    SC.ui.toast('Сесію завершено: обліковий запис заблоковано або змінено', 'error');
+    logout();
+    return false;
+  }
+
+  SC.store.onExternalChange(() => {
+    if (!ensureSession()) { if (!document.getElementById('login-screen').classList.contains('hidden')) renderLogin(); return; }
+    if (!document.querySelector('.modal')) SC.views[currentTab].refresh();
+    renderStatus();
+  });
+
   /** Періодична перевірка: heartbeat пристроїв і ескалація P1/P2 без призначення (FR-13, FR-20). */
   function tick() {
+    if (!ensureSession()) return;
     const changed = SC.devices.heartbeat();
     if (changed) SC.ui.toast(`${changed} пристр. перейшли в стан «Немає зв'язку»`, 'warning');
     const u = SC.auth.current();
