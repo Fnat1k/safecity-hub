@@ -82,8 +82,22 @@ window.SC = window.SC || {};
    */
   function byId(coll, id) { return state[coll].find((x) => x.id === id); }
 
+  /**
+   * BUG-09: синхронізація між вкладками браузера. Коли інша вкладка зберігає дані, ця вкладка
+   * перечитує стан (інакше вона перезапише чужі зміни застарілою копією) і повідомляє застосунок.
+   */
+  const listeners = [];
+  function onExternalChange(fn) { listeners.push(fn); }
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      const parsed = JSON.parse(e.newValue);
+      if (isValid(parsed)) { state = parsed; listeners.forEach((fn) => fn()); }
+    } catch (err) { console.warn('[store] Некоректні дані з іншої вкладки:', err.message); }
+  });
+
   /** Змінює ключ сховища (використовується тестами, щоб не зачіпати робочі дані). */
   function configure(opts) { if (opts && opts.key) KEY = opts.key; }
 
-  SC.store = { load, save, reset, nextId, get, byId, configure, isValid, get KEY() { return KEY; } };
+  SC.store = { load, save, reset, nextId, get, byId, configure, isValid, onExternalChange, get KEY() { return KEY; } };
 })(window.SC);
