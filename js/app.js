@@ -39,6 +39,8 @@ window.SC = window.SC || {};
     if (hTab && TAB_TITLES[hTab] && SC.auth.canTab(hTab)) currentTab = hTab;
     go(SC.auth.canTab(currentTab) ? currentTab : 'map');
     if (currentTab === 'incidents' && hId && SC.store.byId('incidents', hId)) SC.views.incidents.select(hId);
+    // #map/new — одразу режим вибору місця нового інциденту (зручно для ярлика на робочому місці)
+    if (currentTab === 'map' && hId === 'new' && SC.auth.can('incident.create')) SC.views.map.startPick();
     tick();
     clearInterval(timer);
     timer = setInterval(tick, 30000);
