@@ -20,19 +20,19 @@ window.SC = window.SC || {};
     const box = document.getElementById('login-screen');
     box.classList.remove('hidden');
     box.innerHTML = `<div class="login-card">
-      <div class="brand big"><span class="logo">◆</span> SafeCity Hub</div>
-      <p class="muted">Диспетчерський портал ситуаційного центру безпеки міста · v${VERSION}</p>
-      <p>Оберіть демо-обліковий запис:</p>
+      <h1>SafeCity Hub</h1>
+      <p class="muted">Ситуаційний центр безпеки міста · <span class="mono">v${VERSION}</span></p>
+      <p>Оберіть обліковий запис (демо):</p>
       <div class="login-list">${users.map((u) => `<button class="login-user" data-login="${U.esc(u.id)}" ${u.active ? '' : 'disabled'}>
         <b>${U.esc(u.fullName)}</b><span>${U.esc(SC.auth.ROLES[u.role])}${u.active ? '' : ' · заблоковано'}</span></button>`).join('')}</div>
-      <p class="muted small">Навчальний прототип. Дані вигадані та зберігаються лише у вашому браузері.</p></div>`;
+      <p class="dim small">Навчальний прототип. Дані вигадані та зберігаються лише у вашому браузері.</p></div>`;
   }
 
   function start() {
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     const u = SC.auth.current();
-    document.getElementById('user-info').innerHTML = `<b>${U.esc(u.fullName)}</b><span>${U.esc(SC.auth.ROLES[u.role])}</span>`;
+    document.getElementById('user-info').innerHTML = `<span>${U.esc(SC.auth.ROLES[u.role])}</span><b>${U.esc(u.fullName)}</b>`;
     renderTabs();
     // посилання виду #incidents/INC-0041 відкривають потрібну вкладку й картку
     const [hTab, hId] = location.hash.replace('#', '').split('/');
@@ -82,17 +82,10 @@ window.SC = window.SC || {};
     renderStatus();
   }
 
-  // --------------------------- Панель стану ---------------------------
+  // --------------------------- Зведення ---------------------------
+  /** Оперативне зведення показується в панелі вкладки «Карта» (у шапці лічильників немає). */
   function renderStatus() {
-    const inc = SC.store.get().incidents.filter((i) => U.ACTIVE.includes(i.status));
-    const p1 = inc.filter((i) => i.priority === 1).length;
-    const nw = inc.filter((i) => i.status === 'NEW').length;
-    const dev = SC.devices.problemCount();
-    document.getElementById('statusbar').innerHTML = `
-      <span class="stat" title="Активні інциденти">Активні <b>${inc.length}</b></span>
-      <span class="stat ${p1 ? 'bad' : ''}" title="Активні P1">P1 <b>${p1}</b></span>
-      <span class="stat ${nw ? 'warn' : ''}" title="Очікують призначення">Нові <b>${nw}</b></span>
-      <span class="stat ${dev ? 'bad' : ''}" title="Пристрої offline / несправні">Пристрої ⚠ <b>${dev}</b></span>`;
+    SC.views.map.renderSummary();
   }
 
   /**
@@ -127,8 +120,6 @@ window.SC = window.SC || {};
         SC.ui.toast(`Ескалація: ${i.id} (P${i.priority}) без призначення понад ${SC.incidents.ESCALATION_MIN} хв`, 'warning');
       });
     }
-    const d = new Date();
-    document.getElementById('clock').textContent = U.fmt(d.toISOString());
     const typing = document.activeElement && document.activeElement.matches('input, textarea, select');
     if (['map', 'incidents'].includes(currentTab) && !document.querySelector('.modal') && !typing) SC.views[currentTab].refresh();
     renderStatus();

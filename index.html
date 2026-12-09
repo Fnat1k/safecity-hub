@@ -16,30 +16,41 @@
 
   <div id="app" class="hidden">
     <header class="topbar">
-      <div class="brand"><span class="logo">◆</span> SafeCity Hub</div>
+      <div class="brand">SafeCity Hub</div>
       <nav id="tabs" class="tabs"></nav>
-      <div id="statusbar" class="statusbar"></div>
       <div class="userbox">
-        <span id="clock" class="clock"></span>
         <span id="user-info" class="user-info"></span>
-        <button id="logout-btn" class="btn ghost sm">Вийти</button>
+        <button id="logout-btn" class="btn sm" title="Завершити сесію та обрати інший обліковий запис">Змінити роль</button>
       </div>
     </header>
 
     <main>
       <section id="view-map" class="view">
-        <div id="map"></div>
-        <aside class="side">
-          <div class="side-head"><span>Активні інциденти</span>
-            <button id="new-incident-btn" class="btn primary sm">+ Новий</button></div>
-          <div id="map-feed" class="feed"></div>
-          <div class="legend">
-            <span><i class="lg p1"></i>P1</span><span><i class="lg p2"></i>P2</span>
-            <span><i class="lg p3"></i>P3</span><span><i class="lg p4"></i>P4</span>
-            <span><i class="lg cam"></i>Камера</span><span><i class="lg sen"></i>Сенсор</span>
-          </div>
-          <div class="hint">Клік на карті — новий інцидент у цій точці</div>
+        <aside class="map-panel">
+          <div class="panel-head"><span>Оперативна обстановка</span>
+            <button id="new-incident-btn" class="btn primary sm">Новий інцидент</button></div>
+          <div id="map-summary" class="summary"></div>
+          <div id="map-filters" class="panel-filters"></div>
+          <div id="map-seg" class="seg"></div>
+          <div id="map-feed" class="list"></div>
+          <div class="panel-foot">Клік на карті — новий інцидент у цій точці</div>
         </aside>
+        <div class="map-main">
+          <div class="map-bar">
+            <span>Шари:</span>
+            <label class="check"><input type="checkbox" data-layer="incidents" checked> Інциденти</label>
+            <label class="check"><input type="checkbox" data-layer="cameras" checked> Камери</label>
+            <label class="check"><input type="checkbox" data-layer="sensors" checked> Сенсори</label>
+            <label class="check"><input type="checkbox" data-layer="districts" checked> Райони</label>
+            <span class="legend">
+              <span><i class="lg p1"></i>P1</span><span><i class="lg p2"></i>P2</span>
+              <span><i class="lg p3"></i>P3</span><span><i class="lg p4"></i>P4</span>
+              <span class="opt"><i class="lg cam"></i>камера</span><span class="opt"><i class="lg sen"></i>сенсор</span>
+              <span class="opt"><i class="lg down"></i>немає зв'язку / збій</span>
+            </span>
+          </div>
+          <div id="map"></div>
+        </div>
       </section>
       <section id="view-incidents" class="view"></section>
       <section id="view-devices" class="view"></section>
