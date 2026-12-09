@@ -19,12 +19,12 @@ SC.views = SC.views || {};
       <div class="toolbar">
         <select data-af="userId">${SC.ui.options(st.users, 'id', 'fullName', auditFilter.userId, 'Усі користувачі')}</select>
         <select data-af="action"><option value="">Усі дії</option>${Object.entries(SC.audit.ACTIONS).map(([k, v]) => `<option value="${k}" ${auditFilter.action === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <span class="muted">Записів: ${items.length}. Журнал доступний лише для читання.</span>
-        <span class="spacer"></span><button class="btn ghost" data-audit-csv>Експорт CSV</button>
+        <span class="count">записів: <span class="mono">${items.length}</span> · лише читання</span>
+        <span class="spacer"></span><button class="btn" data-audit-csv>Експорт CSV</button>
       </div>
       <table class="table"><thead><tr><th>Час</th><th>Користувач</th><th>Роль</th><th>Дія</th><th>Об'єкт</th><th>Деталі</th></tr></thead><tbody>
-      ${items.slice(0, 300).map((a) => `<tr><td>${U.fmt(a.ts)}</td><td>${U.esc(a.userName)}</td><td>${U.esc(SC.auth.ROLES[a.role] || 'Система')}</td>
-        <td>${U.esc(SC.audit.ACTIONS[a.action] || a.action)}</td><td>${U.esc(a.entityId)}</td><td>${U.esc(a.details)}</td></tr>`).join('')}
+      ${items.slice(0, 300).map((a) => `<tr><td class="mono">${U.fmt(a.ts)}</td><td>${U.esc(a.userName)}</td><td class="muted">${U.esc(SC.auth.ROLES[a.role] || 'Система')}</td>
+        <td>${U.esc(SC.audit.ACTIONS[a.action] || a.action)}</td><td class="mono">${U.esc(a.entityId)}</td><td>${U.esc(a.details)}</td></tr>`).join('')}
       </tbody></table>`;
   }
 
@@ -33,13 +33,14 @@ SC.views = SC.views || {};
     const st = SC.store.get();
     const me = SC.auth.current();
     document.getElementById('view-users').innerHTML = `
-      <div class="toolbar"><button class="btn primary" data-user-new>+ Новий користувач</button><span class="spacer"></span>
-        <button class="btn danger" data-reset>Скинути демо-дані</button></div>
-      <table class="table"><thead><tr><th>ID</th><th>ПІБ</th><th>Логін</th><th>Роль</th><th>Стан</th><th></th></tr></thead><tbody>
-      ${st.users.map((u) => `<tr><td>${U.esc(u.id)}</td><td>${U.esc(u.fullName)}</td><td>${U.esc(u.login)}</td>
-        <td><select data-role="${u.id}" ${u.id === me.id ? 'disabled' : ''}>${Object.entries(SC.auth.ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-        <td>${u.active ? '<span class="dot online"></span>Активний' : '<span class="dot offline"></span>Заблоковано'}</td>
-        <td>${u.id === me.id ? '<span class="muted">це ви</span>' : `<button class="btn ghost sm" data-toggle="${u.id}">${u.active ? 'Заблокувати' : 'Розблокувати'}</button>`}</td></tr>`).join('')}
+      <div class="toolbar"><span class="count">користувачів: <span class="mono">${st.users.length}</span></span><span class="spacer"></span>
+        <button class="btn danger" data-reset>Скинути демо-дані</button>
+        <button class="btn primary" data-user-new>Новий користувач</button></div>
+      <table class="table"><thead><tr><th>ID</th><th>ПІБ</th><th>Логін</th><th>Роль</th><th>Стан</th><th class="num">Дії</th></tr></thead><tbody>
+      ${st.users.map((u) => `<tr><td class="mono">${U.esc(u.id)}</td><td>${U.esc(u.fullName)}</td><td class="mono">${U.esc(u.login)}</td>
+        <td><select class="sm" data-role="${u.id}" ${u.id === me.id ? 'disabled' : ''}>${Object.entries(SC.auth.ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+        <td class="mono">${u.active ? '<span class="dot online"></span>активний' : '<span class="dot offline"></span>заблоковано'}</td>
+        <td><div class="row-actions">${u.id === me.id ? '<span class="dim">поточний сеанс</span>' : `<button class="btn sm" data-toggle="${u.id}">${u.active ? 'Заблокувати' : 'Розблокувати'}</button>`}</div></td></tr>`).join('')}
       </tbody></table>`;
   }
 
