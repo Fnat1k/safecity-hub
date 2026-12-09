@@ -176,7 +176,11 @@
     eq(SC.incidents.activeAssignments(i.id).length, 0, 'без призначення');
     eq(SC.incidents.activeAssignments(j.id)[0].unitId, unit, 'лишився на іншому інциденті');
   });
-  test('UT-25', 'Заблокований користувач не вважається поточним (основа BUG-09)', () => {
+  test('UT-25', 'CSV-експорт: роздільник «;», лапки, захист від formula injection', () => {
+    eq(SC.util.toCsv([['ID', 'Опис'], ['INC-1', 'a;b "c"'], ['=1+1', null]]),
+      'ID;Опис\r\nINC-1;"a;b ""c"""\r\n\'=1+1;');
+  });
+  test('UT-26', 'Заблокований користувач не вважається поточним (основа BUG-09)', () => {
     SC.auth.setTestUser(null);
     sessionStorage.setItem('safecity.session', USERS.op);
     ok(SC.auth.current(), 'активний');

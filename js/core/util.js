@@ -88,12 +88,7 @@ window.SC = window.SC || {};
    * @param {Array<Array<*>>} rows рядки, перший — заголовок
    */
   function downloadCsv(filename, rows) {
-    const text = rows.map((r) => r.map((c) => {
-      let s = String(c === null || c === undefined ? '' : c);
-      if (/^[=+\-@]/.test(s)) s = "'" + s;           // захист від CSV-injection
-      return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }).join(';')).join('\r\n');
-    const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['﻿' + toCsv(rows)], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = filename;
@@ -102,5 +97,19 @@ window.SC = window.SC || {};
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
 
-  SC.util = { PRIORITY, STATUS, ACTIVE, esc, fmt, ago, minutesBetween, distanceM, mask, downloadCsv };
+  /**
+   * Формує текст CSV (роздільник «;» для Excel з українською локаллю).
+   * Значення, що починаються з = + - @, отримують префікс «'» (захист від CSV/Formula injection).
+   * @param {Array<Array<*>>} rows рядки таблиці
+   * @returns {string}
+   */
+  function toCsv(rows) {
+    return rows.map((r) => r.map((c) => {
+      let s = String(c === null || c === undefined ? '' : c);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(';')).join('\r\n');
+  }
+
+  SC.util = { PRIORITY, STATUS, ACTIVE, esc, fmt, ago, minutesBetween, distanceM, mask, toCsv, downloadCsv };
 })(window.SC);
