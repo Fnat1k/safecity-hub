@@ -21,7 +21,7 @@ window.SC = window.SC || {};
     box.classList.remove('hidden');
     box.innerHTML = `<div class="login-card">
       <h1>SafeCity Hub</h1>
-      <p class="muted">Ситуаційний центр безпеки міста · <span class="mono">v${VERSION}</span></p>
+      <p class="muted"><span class="mono">v${VERSION}</span></p>
       <p>Оберіть обліковий запис (демо):</p>
       <div class="login-list">${users.map((u) => `<button class="login-user" data-login="${U.esc(u.id)}" ${u.active ? '' : 'disabled'}>
         <b>${U.esc(u.fullName)}</b><span>${U.esc(SC.auth.ROLES[u.role])}${u.active ? '' : ' · заблоковано'}</span></button>`).join('')}</div>
