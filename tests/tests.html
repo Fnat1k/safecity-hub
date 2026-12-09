@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>SafeCity Hub — unit-тести</title>
+  <style>
+    body { font: 14px/1.4 "Segoe UI", Arial, sans-serif; background: #0d1117; color: #e6edf3; padding: 24px; }
+    table { border-collapse: collapse; width: 100%; max-width: 1100px; }
+    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #30363d; }
+    .pass { color: #3fb950; } .fail { color: #f85149; }
+    tr.pass td:first-child, tr.fail td:first-child { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>SafeCity Hub — unit-тести сервісного шару</h1>
+  <div id="results">Виконання…</div>
+  <script src="../js/core/util.js"></script>
+  <script src="../js/data/seed.js"></script>
+  <script src="../js/core/store.js"></script>
+  <script src="../js/core/auth.js"></script>
+  <script src="../js/core/audit.js"></script>
+  <script src="../js/services/incidents.js"></script>
+  <script src="../js/services/devices.js"></script>
+  <script src="../js/services/analytics.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
