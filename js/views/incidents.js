@@ -196,7 +196,8 @@ SC.views = SC.views || {};
       e.preventDefault();
       try {
         if (act.dataset.act === 'new') {
-          SC.views.incidents.openCreate(50.4501, 30.5234);
+          SC.app.go('map');            // BUG-05: місце події вказується на карті
+          SC.views.map.startPick();
         } else if (act.dataset.act === 'csv') {
           exportCsv();
         } else if (act.dataset.act === 'assign') {

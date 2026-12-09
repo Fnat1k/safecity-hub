@@ -40,13 +40,36 @@ SC.views = SC.views || {};
         SC.ui.toast('Ваша роль не може створювати інциденти', 'warning');
         return;
       }
+      stopPick();
       SC.views.incidents.openCreate(e.latlng.lat, e.latlng.lng);
     });
-    document.getElementById('new-incident-btn').addEventListener('click', () => {
-      const c = map.getCenter();
-      SC.views.incidents.openCreate(c.lat, c.lng);
-    });
+    // BUG-05: кнопка «+ Новий» більше не ставить точку в центр міста — користувач вказує місце на карті
+    document.getElementById('new-incident-btn').addEventListener('click', startPick);
   }
+
+  /** Режим вибору місця події: підказка над картою, курсор-приціл; Esc — скасувати. */
+  function startPick() {
+    if (!map) return;
+    document.getElementById('map').classList.add('picking');
+    let banner = document.getElementById('pick-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'pick-banner';
+      banner.className = 'pick-banner';
+      banner.textContent = 'Клікніть на карті місце події · Esc — скасувати';
+      document.getElementById('view-map').appendChild(banner);
+    }
+    banner.classList.remove('hidden');
+  }
+
+  function stopPick() {
+    const m = document.getElementById('map');
+    if (m) m.classList.remove('picking');
+    const banner = document.getElementById('pick-banner');
+    if (banner) banner.classList.add('hidden');
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') stopPick(); });
 
   function popupHtml(i) {
     const cat = SC.store.byId('categories', i.categoryId);
@@ -130,5 +153,5 @@ SC.views = SC.views || {};
     if (fi) focus(fi.dataset.id);
   });
 
-  SC.views.map = { show, refresh, focus };
+  SC.views.map = { show, refresh, focus, startPick };
 })(window.SC);

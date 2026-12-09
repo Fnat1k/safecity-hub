@@ -76,6 +76,12 @@ main { flex: 1; min-height: 0; position: relative; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
 .leaflet-control-layers { background: var(--panel) !important; color: var(--text) !important; }
 .map-fallback { padding: 40px; color: var(--muted); }
+#view-map { position: relative; }
+#map.picking { cursor: crosshair; }
+#map.picking .leaflet-interactive, #map.picking .leaflet-marker-icon { cursor: crosshair; }
+.pick-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000;
+  background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 18px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0,0,0,.5); pointer-events: none; }
 .district-label { color: #9ecbff; font-size: 11px; text-align: center; text-shadow: 0 0 3px #000; white-space: nowrap; }
 .inc-marker { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: 11px;
   font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 6px rgba(0,0,0,.6); }
