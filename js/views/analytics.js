@@ -49,9 +49,13 @@ SC.views = SC.views || {};
     Chart.defaults.borderColor = 'rgba(240,246,252,0.1)';
     const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
+    // BUG-07: короткі підписи на осі, повна назва категорії — у підказці
+    const short = (s) => (s.length > 14 ? s.slice(0, 13) + '…' : s);
     charts.push(new Chart(document.getElementById('ch-cat'), { type: 'bar',
       data: { labels: k.byCategory.map((x) => x.label), datasets: [{ data: k.byCategory.map((x) => x.value), backgroundColor: '#2f81f7' }] },
-      options: opts }));
+      options: { ...opts,
+        scales: { ...opts.scales, x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 },
+          callback(v) { return short(this.getLabelForValue(v)); } } } } } }));
     charts.push(new Chart(document.getElementById('ch-dist'), { type: 'bar',
       data: { labels: k.byDistrict.map((x) => x.label), datasets: [{ data: k.byDistrict.map((x) => x.value), backgroundColor: '#3fb950' }] },
       options: { ...opts, indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } } }));
