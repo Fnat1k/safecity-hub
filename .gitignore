@@ -1,0 +1,10 @@
+# OS / редактори
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# локальні допоміжні файли
+*.log
+tmp/
