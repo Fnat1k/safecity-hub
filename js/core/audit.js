@@ -20,11 +20,12 @@ window.SC = window.SC || {};
    * @param {string} entity тип сутності
    * @param {string} entityId ідентифікатор сутності
    * @param {string} details опис
+   * @param {object} [opts] {system: true} — дію виконала система, а не користувач (BUG-06)
    * @returns {object} створений запис
    */
-  function log(action, entity, entityId, details) {
+  function log(action, entity, entityId, details, opts) {
     const st = SC.store.get();
-    const u = SC.auth.current();
+    const u = opts && opts.system ? null : SC.auth.current();
     const rec = {
       id: SC.store.nextId('AUD'), ts: new Date().toISOString(),
       userId: u ? u.id : null, userName: u ? u.fullName : 'Система', role: u ? u.role : 'system',

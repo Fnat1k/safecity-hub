@@ -66,8 +66,8 @@ window.SC = window.SC || {};
       U.distanceM(i.lat, i.lng, dto.lat, dto.lng) <= 200);
   }
 
-  function addEvent(inc, from, to, comment) {
-    const u = SC.auth.current();
+  function addEvent(inc, from, to, comment, system) {
+    const u = system ? null : SC.auth.current();
     SC.store.get().events.push({
       id: SC.store.nextId('EV'), incidentId: inc.id, userId: u ? u.id : null,
       fromStatus: from, toStatus: to, comment: comment || '', ts: new Date().toISOString()
@@ -115,14 +115,16 @@ window.SC = window.SC || {};
       description: dto.description.trim(),
       source: dto.source || 'Дзвінок 102/112',
       reporter: (dto.reporter || '').trim(),
-      createdBy: u ? u.id : null,
+      createdBy: u && !(opts && opts.system) ? u.id : null,
       createdAt: now, updatedAt: now, closedAt: null,
       deviceId: dto.deviceId || null,
       auto: !!dto.auto
     };
     st.incidents.push(inc);
-    addEvent(inc, null, 'NEW', inc.auto ? 'Створено автоматично з тривоги сенсора' : 'Інцидент зареєстровано');
-    SC.audit.log('CREATE_INCIDENT', 'incident', inc.id, `${cat.name}, P${inc.priority}, ${district.name}`);
+    addEvent(inc, null, 'NEW', inc.auto ? 'Створено автоматично з тривоги сенсора' : 'Інцидент зареєстровано',
+      !!(opts && opts.system));
+    SC.audit.log('CREATE_INCIDENT', 'incident', inc.id, `${cat.name}, P${inc.priority}, ${district.name}`,
+      { system: !!(opts && opts.system) });
     return inc;
   }
 
